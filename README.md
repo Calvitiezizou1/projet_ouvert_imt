@@ -16,7 +16,8 @@ Premier capteur intégré : **DFRobot SEN0315** (PAJ7620U2), reconnaissance de g
 [documentation pour perso l'ecran](https://github.com/moononournation/Arduino_GFX/tree/master)
 [documentation capteur BH1750](https://github.com/claws/BH1750)
 [doc pour capteur power ina226](https://github.com/adafruit/Adafruit_INA219/blob/master/Adafruit_INA219.h)
-## Arborescence
+
+<!-- ## Arborescence (a update)
 
 ```
 esp/
@@ -35,13 +36,16 @@ esp/
     └── display/
         ├── screen.h      # interface écran
         └── screen.cpp
-```
-
+``` -->
+## Montages
+ ![Montage V1 : permet d'alllumer une DEL si geste ou Lux. + lecteur capteur INA219 sur HW131](imgs/IMG_2251.png)
+ 
 ## Architecture
 
 - Chaque capteur est un module (`.h` + `.cpp`) dans son `namespace`, avec `init()` et `update()`.
 - Les mesures sont écrites dans une struct commune `SensorData data`.
-- `main.cpp` initialise le bus I2C une seule fois, cadence les lectures avec `millis()` et appelle `Screen::draw(data)`.
+- Les action sont ecrites dans une strcut commmune `Commands cmd`
+- `main.cpp` initialise le bus I2C une seule fois, cadence les lectures avec `millis()`  appelle `Lampes:updates` \& `Screen::draw(data)`.
 
 ## Build & flash
 
@@ -87,3 +91,4 @@ Livrable : la maison bascule seule. Tu le démontres en cachant le panneau solai
 Gradation de l'ampoule en PWM selon la batterie : sobriété plutôt que tout ou rien.
 Une petite page web hébergée par l'ESP en Wi-Fi, pour voir les données sur un téléphone. C'est plus simple que MQTT et très démonstratif.
 Livrable : un bilan chiffré, par exemple « en mode sobre, la batterie tient X h de plus ».
+
