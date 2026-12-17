@@ -7,29 +7,48 @@
 // fichier de sensors
 #include "sensors/sens0315.h"
 #include "sensors/bh1750.h"
+#include "sensors/ina219.h"
 // fichier de l'ecran 
 #include "display/screen.h"
 
-#define SDA_PIN 1 
-#define SCL_PIN 2
+// void setup() { Serial.begin(115200); delay(3000); pinMode(1, INPUT); pinMode(2, INPUT); }
+// void loop() { Serial.printf("SDA=%d SCL=%d\n", digitalRead(1), digitalRead(2)); delay(500); }
 
 SensorData data ; 
 bool gestureOK = false;
 bool lightOK = false;
 bool screenOK = false;
+bool poweroK = false ;
 
+// void i2cRecover() {
+//   pinMode(I2C_SDA, INPUT_PULLUP);
+//   pinMode(I2C_SCL, OUTPUT);
+//   for (int i = 0; i < 9; i++) {
+//     digitalWrite(I2C_SCL, LOW);  delayMicroseconds(5);
+//     digitalWrite(I2C_SCL, HIGH); delayMicroseconds(5);
+//   }
+//   // condition STOP
+//   pinMode(I2C_SDA, OUTPUT);
+//   digitalWrite(I2C_SDA, LOW);  delayMicroseconds(5);
+//   digitalWrite(I2C_SDA, HIGH); delayMicroseconds(5);
+// }
 
 void setup() {
+  
   Serial.begin(115200);// init 
   delay(3000);
+  // i2cRecover();
+
   Wire.begin(I2C_SDA,I2C_SCL, I2C_FREQ); // on connect le branché en GIO1 et GIO2
-  
+  Serial.printf("ETATS CAPTEUR :");
   gestureOK = Gesture::init(); // On initiatile le capteur . vrai si il est la faux sinon
   Serial.printf("Gesture: %s\n", gestureOK ? "OK" : "ABSENT"); 
   screenOK = Screen::init();
   Serial.printf("Screen: %s\n", screenOK ? "OK" : "ABSENT"); 
   lightOK = Light::init() ; 
   Serial.printf("BH1750: %s\n", lightOK ? "OK" : "ABSENT"); 
+  poweroK = Power::init();
+  Serial.printf("INA219 : %s\n", poweroK ?  "OK" : "ABSENT" );
 }
 void loop()
 {
@@ -51,6 +70,13 @@ void loop()
     Light::update();
     Serial.printf("Lux: %.1f\n", data.lux);
   }
-  
+  static uint32_t lastEnergy = 0;
+  if (poweroK && millis() - lastEnergy >= 500) {
+    lastEnergy = millis();
+    Power::update();
+    Serial.printf("Solaire: %.2f V  %.1f mA  %.1f mW\n",
+                  data.Voltage, data.Current, data.Power);
+  }
+
   Screen::draw(data);
 }

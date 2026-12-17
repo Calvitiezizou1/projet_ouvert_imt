@@ -51,10 +51,24 @@ namespace Screen {
     gfx->setCursor(10, LUX_Y + 12);
     gfx->printf("%.0f lux", d.lux);
   }
+  static const int ENERGY_Y = 130, ENERGY_H = 40;
+
+  static void drawEnergy(const SensorData& d) {
+    static float prev = -2;
+    if (d.Voltage < 0 || fabs(d.Power - prev) < 1.0) return;   // rafraîchit seulement si ça varie de plus de 1 mW
+    prev = d.Power;
+
+    gfx->fillRect(0, ENERGY_Y, gfx->width(), ENERGY_H, RGB565_BLACK);
+    gfx->setTextColor(RGB565_ORANGE, RGB565_BLACK);
+    gfx->setTextSize(2);
+    gfx->setCursor(10, ENERGY_Y + 10);
+    gfx->printf("PV %.2fV %.0fmA", d.Voltage, d.Current);
+  }
 
   void draw(const SensorData& d) {
     drawGesture(d);
     drawLux(d);
+    drawEnergy(d);
   }
 
 }
