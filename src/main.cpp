@@ -1,25 +1,29 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <DFRobot_PAJ7620U2.h>
-// ficehier de config
+// ficehier de configuration
 #include "config.h"
 #include "data.h"
-// fichier de sensors
+// code de sensors
 #include "sensors/sens0315.h"
 #include "sensors/bh1750.h"
 #include "sensors/ina219.h"
-// fichier de l'ecran 
+// code de l'ecran 
 #include "display/screen.h"
-
+//code conrol 
+#include "control/control.h"
+// code action
+#include "actionneurs/lamps.h"
 // void setup() { Serial.begin(115200); delay(3000); pinMode(1, INPUT); pinMode(2, INPUT); }
 // void loop() { Serial.printf("SDA=%d SCL=%d\n", digitalRead(1), digitalRead(2)); delay(500); }
 
 SensorData data ; 
+Commands cmd;
+
 bool gestureOK = false;
 bool lightOK = false;
 bool screenOK = false;
 bool poweroK = false ;
-
 // void i2cRecover() {
 //   pinMode(I2C_SDA, INPUT_PULLUP);
 //   pinMode(I2C_SCL, OUTPUT);
@@ -32,6 +36,7 @@ bool poweroK = false ;
 //   digitalWrite(I2C_SDA, LOW);  delayMicroseconds(5);
 //   digitalWrite(I2C_SDA, HIGH); delayMicroseconds(5);
 // }
+
 
 void setup() {
   
@@ -49,6 +54,7 @@ void setup() {
   Serial.printf("BH1750: %s\n", lightOK ? "OK" : "ABSENT"); 
   poweroK = Power::init();
   Serial.printf("INA219 : %s\n", poweroK ?  "OK" : "ABSENT" );
+  Lampes::init();
 }
 void loop()
 {
@@ -78,5 +84,8 @@ void loop()
                   data.Voltage, data.Current, data.Power);
   }
 
+  Control::update(data, cmd);
+  Lampes::update(cmd);
+  
   Screen::draw(data);
 }

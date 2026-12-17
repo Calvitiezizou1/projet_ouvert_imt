@@ -11,3 +11,5 @@
 #define LCD_DC   15
 #define LCD_RST  21
 #define LCD_BL   22
+
+#define PIN_LAMP 5

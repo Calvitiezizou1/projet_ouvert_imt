@@ -12,10 +12,10 @@ Premier capteur intégré : **DFRobot SEN0315** (PAJ7620U2), reconnaissance de g
 | Bus I2C | SDA = GPIO 1, SCL = O 2 (3,3 V) |
 | Capteur gestes | SEN0315 / PAJ7620U2 – adresse `0x73` | SDA : D, SCL : C
 | Capteur temperature | BH1750 – adresse `jsp` |
-| Capteur power | INA219 – adresse `jsp` |
+| Capteur power | INA219 – adresse `0x40` (voir [tableau](#adresse_ina219)) |
 [documentation pour perso l'ecran](https://github.com/moononournation/Arduino_GFX/tree/master)
 [documentation capteur BH1750](https://github.com/claws/BH1750)
-[doc pour capteur power ina226](https://github.com/RobTillaart/INA226)
+[doc pour capteur power ina226](https://github.com/adafruit/Adafruit_INA219/blob/master/Adafruit_INA219.h)
 ## Arborescence
 
 ```
@@ -65,6 +65,7 @@ Environnement : VS Code + PlatformIO (plateforme **pioarduino**, Arduino core 3.
 Connecter et mesurer la prod d'energie de la maison : 
 Un INA219 par source : solaire, éolienne, batterie, et éventuellement un pour la consommation de l'ampoule. Ils partagent le même bus I2C. Pour leur donner des adresses différentes (0x40, 0x41, 0x44, 0x45), il faut souder les pastilles A0/A1 de chaque module.
 Realiser un pont de soudure entre A0/A1 et VCC pourr modifier l'adress :
+<a id="Adresse_INA219"></a>
 
 | A1 | A0 | Adresse |
 |----|----|-----------|
@@ -72,6 +73,7 @@ Realiser un pont de soudure entre A0/A1 et VCC pourr modifier l'adress :
 | GND| VCC | 0x41 |
 | VCC| GND | 0x44|
 | VCC| VCC | 0x45| 
+
 Sur l'écran, un tableau de bord avec la puissance de chaque source, la consommation et le niveau de batterie.
 Livrable : on voit en direct ce que produit chaque source.
 
