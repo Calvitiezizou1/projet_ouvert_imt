@@ -39,7 +39,7 @@ esp/
 ``` -->
 ## Montages
  ![Montage V1 : permet d'alllumer une DEL si geste ou Lux. + lecteur capteur INA219 sur HW131](imgs/IMG_2251.png)
- 
+ ![PCB](imgs/Screenshot%202026-12-27%20at%2011.00.29 AM.png)
 ## Architecture
 
 - Chaque capteur est un module (`.h` + `.cpp`) dans son `namespace`, avec `init()` et `update()`.
@@ -69,6 +69,7 @@ Environnement : VS Code + PlatformIO (plateforme **pioarduino**, Arduino core 3.
 Connecter et mesurer la prod d'energie de la maison : 
 Un INA219 par source : solaire, éolienne, batterie, et éventuellement un pour la consommation de l'ampoule. Ils partagent le même bus I2C. Pour leur donner des adresses différentes (0x40, 0x41, 0x44, 0x45), il faut souder les pastilles A0/A1 de chaque module.
 Realiser un pont de soudure entre A0/A1 et VCC pourr modifier l'adress :
+
 <a id="Adresse_INA219"></a>
 
 | A1 | A0 | Adresse |
