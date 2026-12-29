@@ -13,10 +13,12 @@ Premier capteur intégré : **DFRobot SEN0315** (PAJ7620U2), reconnaissance de g
 | Capteur gestes | SEN0315 / PAJ7620U2 – adresse `0x73` | SDA : D, SCL : C
 | Capteur temperature | BH1750 – adresse `jsp` |
 | Capteur power | INA219 – adresse `0x40` (voir [tableau](#adresse_ina219)) |
-[documentation pour perso l'ecran](https://github.com/moononournation/Arduino_GFX/tree/master)
-[documentation capteur BH1750](https://github.com/claws/BH1750)
-[doc pour capteur power ina226](https://github.com/adafruit/Adafruit_INA219/blob/master/Adafruit_INA219.h)
 
+[documentation  pour perso l'ecran](https://github.com/moononournation/Arduino_GFX/tree/master)
+[documentation cvode capteur BH1750](https://github.com/claws/BH1750)
+[doc code pour capteur power ina226](https://github.com/adafruit/Adafruit_INA219/blob/master/Adafruit_INA219.h)
+[Datasheet INA219](https://www.ti.com/lit/ds/symlink/ina219.pdf)
+[Datasheet]()
 <!-- ## Arborescence (a update)
 
 ```

@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <DFRobot_PAJ7620U2.h>
+
 // ficehier de configuration
 #include "config.h"
 #include "data.h"
@@ -14,6 +15,9 @@
 #include "control/control.h"
 // code action
 #include "actionneurs/lamps.h"
+// fichier serveru WEB
+#include "network/network.h"
+#include "state/state.h"
 // void setup() { Serial.begin(115200); delay(3000); pinMode(1, INPUT); pinMode(2, INPUT); }
 // void loop() { Serial.printf("SDA=%d SCL=%d\n", digitalRead(1), digitalRead(2)); delay(500); }
 
@@ -43,7 +47,7 @@ void setup() {
   Serial.begin(115200);// init 
   delay(3000);
   // i2cRecover();
-
+  initNetwork();
   Wire.begin(I2C_SDA,I2C_SCL, I2C_FREQ); // on connect le branché en GIO1 et GIO2
   Serial.printf("ETATS CAPTEUR :");
   gestureOK = Gesture::init(); // On initiatile le capteur . vrai si il est la faux sinon
@@ -58,7 +62,9 @@ void setup() {
 }
 void loop()
 {
-  static uint32_t last = 0;
+  updateNetwork();
+  // Lecture du PAJ
+  static uint32_t last = 0; 
   if (millis() - last >= 50) {        
     last = millis();
     if (gestureOK) Gesture::update();
@@ -69,23 +75,26 @@ void loop()
     prev = data.gestureName;
     Serial.printf("Geste: %s\n", data.gestureName.c_str());
   }
-
+// Lecture du BH1750
   static uint32_t lastLux = 0;
   if (lightOK && millis() - lastLux >= 500) {   // lux toutes les 500 ms
     lastLux = millis();
     Light::update();
     Serial.printf("Lux: %.1f\n", data.lux);
   }
+  // Lecture capteur INA219
   static uint32_t lastEnergy = 0;
   if (poweroK && millis() - lastEnergy >= 500) {
     lastEnergy = millis();
     Power::update();
-    Serial.printf("Solaire: %.2f V  %.1f mA  %.1f mW\n",
+    Serial.printf("Energy: %.2f V  %.1f mA  %.1f mW\n",
                   data.Voltage, data.Current, data.Power);
   }
-
-  Control::update(data, cmd);
-  Lampes::update(cmd);
-  
+// Control realise le changement de l'etat du syteme en foncton des donnnées capteur
+  // Control::update(data, cmd); 
+// Lampes realise une action en fonction de l'etat du systemes
+  // Lampes::update(cmd);
+// affichage ecran de L'esp32
   Screen::draw(data);
 }
+////////////////////// TEST ECRAN /////////////////////

@@ -12,4 +12,5 @@
 #define LCD_RST  21
 #define LCD_BL   22
 
+// On peux brancher une led en serie du PIN GPIO5 qui permettra de l'allumer avec un geste ou une luminosité seuil
 #define PIN_LAMP 5
