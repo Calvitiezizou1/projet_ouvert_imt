@@ -41,8 +41,8 @@ function render(){
  $('motion').textContent=({up:'Montée',down:'Descente',stopped:'À l’arrêt'}[s.shutterMotion]||'Volets')+' · ouverture estimée';
  $('gesture').textContent=(s.Gesture||s.gesture)?'Dernier geste : '+(s.Gesture||s.gesture):'';
  for(const [k,f,u,n] of [['lux',1,'lx',0],['current',1000,'mA',0],['power',1,'W',2],['voltage',1,'V',2]])$(k).textContent=online&&Number.isFinite(s[k])?(s[k]*f).toFixed(n).replace('.',',')+' '+u:'—';
- if(online&&Number.isFinite(s.power)&&Date.now()>next){
- next=Date.now()+950;historyW.push(s.power);if(historyW.length>60)historyW.shift();
+ if(online&&Number.isFinite(s.voltage)&&Date.now()>next){
+ next=Date.now()+950;historyW.push(s.voltage);if(historyW.length>60)historyW.shift();
  const low=Math.min(0,...historyW),hi=Math.max(.01,...historyW);
  $('line').setAttribute('points',historyW.map((v,i)=>[600-(historyW.length-1-i)*10,55-50*(v-low)/(hi-low)].join(',')).join(' '))}
 }

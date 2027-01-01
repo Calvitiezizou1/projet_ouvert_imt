@@ -75,12 +75,22 @@ namespace Control {
     static void automaticControl(
         const SensorData& d
     ) {
+        const int th_down = 100;
+        const int th_up= 150 ; 
+        if (d.lux > th_up && house.Lumiere == true){
+            house.Lumiere = false ;
+            Serial.println( house.Lumiere);
+        }
+        if (d.lux <th_down && house.Lumiere == false){
+            house.Lumiere = true;
+            Serial.println( house.Lumiere);
+        }
 
-        // Futurs algorithmes automatiques :
-        //
-        // - Regulation de la luminosite
-        // - Optimisation energetique
-        // - Gestion automatique des volets
+            // Futurs algorithmes automatiques :
+            //
+            // - Regulation de la luminosite
+            // - Optimisation energetique
+            // - Gestion automatique des volets
     }
 
 
