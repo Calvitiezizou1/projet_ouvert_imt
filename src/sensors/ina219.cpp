@@ -2,7 +2,7 @@
 #include <WiFi.h>
 #include "ina219.h"
 #include "../data.h"
-
+#include "../state/state.h"
 #include <Adafruit_INA219.h>
 
 Adafruit_INA219 ina219;
@@ -28,7 +28,10 @@ namespace Power {
         data.Current = current_mA ;
         data.Power = power_mW;
         data.Voltage = loadvoltage; 
-
+        
+        house.current = current_mA;
+        house.power = power_mW; 
+        house.voltage  =loadvoltage; 
     }
 
 }

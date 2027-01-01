@@ -18,11 +18,14 @@
 // fichier serveru WEB
 #include "network/network.h"
 #include "state/state.h"
+
+#include "actionneurs/shutters.h"
+
 // void setup() { Serial.begin(115200); delay(3000); pinMode(1, INPUT); pinMode(2, INPUT); }
 // void loop() { Serial.printf("SDA=%d SCL=%d\n", digitalRead(1), digitalRead(2)); delay(500); }
 
 SensorData data ; 
-Commands cmd;
+
 
 bool gestureOK = false;
 bool lightOK = false;
@@ -45,6 +48,7 @@ bool poweroK = false ;
 void setup() {
   
   Serial.begin(115200);// init 
+  Serial.printf("SDA=%d SCL=%d\n", digitalRead(1), digitalRead(2));
   delay(3000);
   // i2cRecover();
   initNetwork();
@@ -59,6 +63,8 @@ void setup() {
   poweroK = Power::init();
   Serial.printf("INA219 : %s\n", poweroK ?  "OK" : "ABSENT" );
   Lampes::init();
+  Shutters::init();
+
 }
 void loop()
 {
@@ -70,11 +76,6 @@ void loop()
     if (gestureOK) Gesture::update();
   }
 
-  static String prev = "";
-  if (data.gestureName != prev) {    
-    prev = data.gestureName;
-    Serial.printf("Geste: %s\n", data.gestureName.c_str());
-  }
 // Lecture du BH1750
   static uint32_t lastLux = 0;
   if (lightOK && millis() - lastLux >= 500) {   // lux toutes les 500 ms
@@ -91,9 +92,10 @@ void loop()
                   data.Voltage, data.Current, data.Power);
   }
 // Control realise le changement de l'etat du syteme en foncton des donnnées capteur
-  // Control::update(data, cmd); 
+  Control::update(data); 
 // Lampes realise une action en fonction de l'etat du systemes
-  // Lampes::update(cmd);
+  Lampes::update();
+  Shutters::update();
 // affichage ecran de L'esp32
   Screen::draw(data);
 }

@@ -3,5 +3,5 @@
 
 namespace Lampes{
     bool init();
-    void update(const Commands& c);
+    void update();
 }

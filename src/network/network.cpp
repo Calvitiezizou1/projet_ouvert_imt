@@ -7,7 +7,7 @@
 #include <WiFiManager.h>
 #include <WebServer.h>
 #include <ESPmDNS.h>
-
+#include <LittleFS.h>
 static WiFiManager wm;
 static WebServer server(80);
 static bool serverStarted = false;
@@ -18,20 +18,40 @@ static bool serverStarted = false;
 // ========================================
 
 static void setupRoutes() {
+    Serial.println("[FS] Listing files:");
 
+    File root = LittleFS.open("/");
+    File file = root.openNextFile();
+
+    while (file) {
+        Serial.print(file.name());
+        Serial.print(" - ");
+        Serial.print(file.size());
+        Serial.println(" bytes");
+
+        file = root.openNextFile();
+    }
     // Page d'accueil
     server.on("/", HTTP_GET, []() {
 
-        Serial.println("[HTTP] GET /");
+        File file = LittleFS.open("/index.html", "r");
 
-        server.send(200, "text/html",
-            "<h1>app maison</h1>"
-            "<p>ESP32 connected!</p>"
-            "<a href='/api/state'>House state</a>"
-        );
+        if (!file) {
+            server.send(500, "text/plain", "Missing index.html");
+            return;
+        }
+
+        server.streamFile(file, "text/html");
+        file.close();
     });
 
+    server.serveStatic(
+        "/style.css", LittleFS, "/style.css"
+    );
 
+    server.serveStatic(
+        "/app.js", LittleFS, "/app.js"
+    );
     // Test de communication
     server.on("/api/ping", HTTP_GET, []() {
 
@@ -50,9 +70,9 @@ static void setupRoutes() {
         json += ",\"power\":" + String(house.power);
 
         json += ",\"light\":";
-        json += (house.light ? "true" : "false");
+        json += (house.Lumiere ? "true" : "false");
 
-        json += ",\"shutter\":" + String(house.shutter);
+        json += ",\"shutter\":" + String(house.Volets);
 
         json += ",\"mode\":\"";
         json += (house.mode == Mode::AUTO ? "auto" : "manual");
@@ -98,7 +118,7 @@ static void setupRoutes() {
             return;
         }
 
-        house.light = (value == "1");
+        house.Lumiere = (value == "1");
 
         server.send(200, "text/plain", "OK");
     });
@@ -133,7 +153,7 @@ static void setupRoutes() {
             return;
         }
 
-        house.shutter = static_cast<int>(position);
+        house.Volets = static_cast<int>(position);
 
         server.send(200, "text/plain", "OK");
     });
@@ -159,7 +179,11 @@ void initNetwork() {
 
     wm.setConnectTimeout(15);
     wm.setConfigPortalTimeout(120);
-
+    if (!LittleFS.begin(false)) {
+        Serial.println("[FS] Mount failed");
+    } else {
+        Serial.println("[FS] LittleFS ready");
+    }
     bool connected = wm.autoConnect(
         "SmartHome-Setup",
         "Maison1234"
